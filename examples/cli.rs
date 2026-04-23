@@ -59,6 +59,7 @@ struct MuteArgs {
 }
 
 #[derive(Debug, Args)]
+#[command(allow_negative_numbers = true)]
 struct FaderArgs {
     /// CAM number (1-4)
     #[arg(long)]
@@ -70,6 +71,7 @@ struct FaderArgs {
 }
 
 #[derive(Debug, Args)]
+#[command(allow_negative_numbers = true)]
 struct RawArgs {
     /// Object type (hex or decimal): 0=InputStrip, 5=InputStripEx, 7=OutputBus
     #[arg(long, value_parser = parse_u16_hex)]
