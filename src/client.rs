@@ -59,9 +59,9 @@ impl FairlightClient {
 
     /// Connect to `host:port`.
     pub async fn connect_str(host: &str, port: u16) -> Result<Self> {
-        let addr: SocketAddr = format!("{host}:{port}").parse().map_err(|e| {
-            FairlightError::Protocol(format!("invalid address: {e}"))
-        })?;
+        let addr: SocketAddr = format!("{host}:{port}")
+            .parse()
+            .map_err(|e| FairlightError::Protocol(format!("invalid address: {e}")))?;
         Self::connect(addr).await
     }
 
@@ -87,13 +87,18 @@ impl FairlightClient {
         loop {
             match self.recv_packet().await? {
                 Packet::DataChunk(chunk) => {
-                    debug!(seq = chunk.seq, chunk_index = chunk.chunk_index, "DATA_CHUNK");
+                    debug!(
+                        seq = chunk.seq,
+                        chunk_index = chunk.chunk_index,
+                        "DATA_CHUNK"
+                    );
                     db.extend_from_slice(&chunk.data[..chunk.payload_size as usize]);
                     received += 1;
 
                     // Send ACK every ~10 chunks during transfer
                     if received - last_ack_at >= 10 {
-                        self.send_ack(AckPacket::transferring(self.session_id)).await?;
+                        self.send_ack(AckPacket::transferring(self.session_id))
+                            .await?;
                         last_ack_at = received;
                     }
 
@@ -211,7 +216,8 @@ impl FairlightClient {
         ];
         self.mixer_state.strips[l as usize].muted = muted;
         self.mixer_state.strips[r as usize].muted = muted;
-        self.send_mixer_control(MixerControlPacket { entries }).await
+        self.send_mixer_control(MixerControlPacket { entries })
+            .await
     }
 
     /// Set the fader level of a CAM channel (1-based, 1..=4).
@@ -239,7 +245,8 @@ impl FairlightClient {
         ];
         self.mixer_state.strips[l as usize].fader = level;
         self.mixer_state.strips[r as usize].fader = level;
-        self.send_mixer_control(MixerControlPacket { entries }).await
+        self.send_mixer_control(MixerControlPacket { entries })
+            .await
     }
 
     /// Set the bus fader level (bus: 1-based, 1..=6).
@@ -258,12 +265,16 @@ impl FairlightClient {
             value: level,
         }];
         self.mixer_state.buses[(bus - 1) as usize].fader = level;
-        self.send_mixer_control(MixerControlPacket { entries }).await
+        self.send_mixer_control(MixerControlPacket { entries })
+            .await
     }
 
     /// Send an arbitrary mixer entry directly.
     pub async fn send_raw_entry(&mut self, entry: MixerEntry) -> Result<()> {
-        self.send_mixer_control(MixerControlPacket { entries: vec![entry] }).await
+        self.send_mixer_control(MixerControlPacket {
+            entries: vec![entry],
+        })
+        .await
     }
 
     // -------------------------------------------------------------------------
@@ -275,7 +286,10 @@ impl FairlightClient {
             match self.recv_packet().await? {
                 Packet::ProjectOpen(p) => return Ok(p),
                 other => {
-                    warn!(?other, "expected PROJECT_OPEN, got something else, skipping");
+                    warn!(
+                        ?other,
+                        "expected PROJECT_OPEN, got something else, skipping"
+                    );
                 }
             }
         }

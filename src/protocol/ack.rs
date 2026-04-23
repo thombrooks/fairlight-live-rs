@@ -1,7 +1,7 @@
-use bytes::{Buf, BufMut, BytesMut};
-use crate::error::{FairlightError, Result};
 use super::constants::{ACK_PACKET_SIZE, MAGIC_BYTES};
 use super::header::{CommandType, PacketHeader};
+use crate::error::{FairlightError, Result};
+use bytes::{Buf, BufMut, BytesMut};
 
 /// ACK / Response packet (20 bytes fixed).
 ///
@@ -38,7 +38,12 @@ impl AckPacket {
         let param1 = payload.get_u32_le();
         let param2 = payload.get_u32_le();
         let session_id = payload.get_u32_le();
-        Ok(AckPacket { seq_flags: header.seq_flags, param1, param2, session_id })
+        Ok(AckPacket {
+            seq_flags: header.seq_flags,
+            param1,
+            param2,
+            session_id,
+        })
     }
 
     /// Encode into a BytesMut buffer.
@@ -56,11 +61,21 @@ impl AckPacket {
 
     /// Create a client→server ACK for DB transfer in progress.
     pub fn transferring(session_id: u32) -> Self {
-        AckPacket { seq_flags: 0x00, param1: 3, param2: 2, session_id }
+        AckPacket {
+            seq_flags: 0x00,
+            param1: 3,
+            param2: 2,
+            session_id,
+        }
     }
 
     /// Create a client→server ACK for DB transfer complete.
     pub fn complete(session_id: u32) -> Self {
-        AckPacket { seq_flags: 0x00, param1: 3, param2: 3, session_id }
+        AckPacket {
+            seq_flags: 0x00,
+            param1: 3,
+            param2: 3,
+            session_id,
+        }
     }
 }

@@ -1,7 +1,7 @@
-use bytes::{Buf, BufMut, BytesMut};
-use crate::error::{FairlightError, Result};
 use super::constants::{MAGIC_BYTES, MIXER_ENTRY_SIZE};
 use super::header::{CommandType, PacketHeader};
+use crate::error::{FairlightError, Result};
+use bytes::{Buf, BufMut, BytesMut};
 
 /// Object type in a MixerEntry
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -120,7 +120,12 @@ impl MixerEntry {
         let index = b.get_u16_le();
         let param_id = ParameterId::from(b.get_u32_le());
         let value = b.get_i32_le();
-        Ok(MixerEntry { object_type, index, param_id, value })
+        Ok(MixerEntry {
+            object_type,
+            index,
+            param_id,
+            value,
+        })
     }
 
     pub fn encode_into(&self, buf: &mut BytesMut) {
@@ -155,7 +160,9 @@ impl MixerControlPacket {
 
     pub fn decode(buf: &[u8]) -> Result<Self> {
         if buf.len() < 12 {
-            return Err(FairlightError::Protocol("MIXER_CONTROL packet too short".into()));
+            return Err(FairlightError::Protocol(
+                "MIXER_CONTROL packet too short".into(),
+            ));
         }
         let _header = PacketHeader::decode(&buf[0..8])?;
         let mut meta = &buf[8..12];

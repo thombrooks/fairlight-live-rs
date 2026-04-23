@@ -1,10 +1,10 @@
 use clap::{Args, Parser, Subcommand};
 use fairlight_live::{
-    FairlightClient,
     protocol::{
-        mixer::{MixerEntry, ObjectType, ParameterId},
         constants::DEFAULT_PORT,
+        mixer::{MixerEntry, ObjectType, ParameterId},
     },
+    FairlightClient,
 };
 use tracing_subscriber::EnvFilter;
 
@@ -136,7 +136,10 @@ async fn cmd_connect(host: &str, port: u16) -> anyhow::Result<()> {
     let state = client.mixer_state();
 
     println!("\n--- Input Strips ---");
-    println!("{:<6} {:<8} {:<6} {:<8}", "Strip", "Fader", "Mute", "Enabled");
+    println!(
+        "{:<6} {:<8} {:<6} {:<8}",
+        "Strip", "Fader", "Mute", "Enabled"
+    );
     for (i, s) in state.strips.iter().enumerate() {
         println!(
             "{:<6} {:<8} {:<6} {:<8}",

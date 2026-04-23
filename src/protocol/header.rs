@@ -1,5 +1,5 @@
-use crate::error::{FairlightError, Result};
 use super::constants::{MAGIC, MAGIC_BYTES};
+use crate::error::{FairlightError, Result};
 
 /// Command type byte (offset 0x06 in packet header)
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -59,7 +59,11 @@ impl PacketHeader {
         let command = CommandType::try_from(buf[6])?;
         let seq_flags = buf[7];
 
-        Ok(PacketHeader { length, command, seq_flags })
+        Ok(PacketHeader {
+            length,
+            command,
+            seq_flags,
+        })
     }
 
     /// Encode header into an 8-byte array.

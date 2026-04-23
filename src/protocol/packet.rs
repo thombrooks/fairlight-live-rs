@@ -20,7 +20,9 @@ impl Packet {
     /// The caller must ensure `buf` contains exactly one full packet.
     pub fn decode(buf: &[u8]) -> Result<Self> {
         if buf.len() < 8 {
-            return Err(FairlightError::Protocol("packet too short to decode".into()));
+            return Err(FairlightError::Protocol(
+                "packet too short to decode".into(),
+            ));
         }
 
         // Peek at command byte without full header validation

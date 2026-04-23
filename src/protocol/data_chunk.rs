@@ -1,7 +1,7 @@
-use bytes::{Buf, BufMut, BytesMut};
-use crate::error::{FairlightError, Result};
 use super::constants::{CHUNK_PACKET_SIZE, CHUNK_PAYLOAD_SIZE, MAGIC_BYTES};
 use super::header::PacketHeader;
+use crate::error::{FairlightError, Result};
+use bytes::{Buf, BufMut, BytesMut};
 
 /// DATA_CHUNK packet (16,016 bytes fixed).
 ///

@@ -1,9 +1,9 @@
 use bytes::{Buf, BytesMut};
 use tokio_util::codec::{Decoder, Encoder};
 
-use crate::error::{FairlightError, Result};
 use super::constants::MAGIC_BYTES;
 use super::packet::Packet;
+use crate::error::{FairlightError, Result};
 
 /// Tokio codec for framing Fairlight Live packets.
 ///

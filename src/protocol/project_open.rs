@@ -1,7 +1,7 @@
-use bytes::{Buf, BufMut, BytesMut};
-use crate::error::{FairlightError, Result};
 use super::constants::{MAGIC_BYTES, PROJECT_OPEN_PACKET_SIZE};
 use super::header::PacketHeader;
+use crate::error::{FairlightError, Result};
+use bytes::{Buf, BufMut, BytesMut};
 
 /// PROJECT_OPEN packet (~532 bytes).
 ///
@@ -42,10 +42,17 @@ impl ProjectOpenPacket {
 
         // Remaining bytes up to the end of the packet are the NULL-terminated path
         let path_bytes = &buf[0x14..PROJECT_OPEN_PACKET_SIZE];
-        let null_pos = path_bytes.iter().position(|&b| b == 0).unwrap_or(path_bytes.len());
+        let null_pos = path_bytes
+            .iter()
+            .position(|&b| b == 0)
+            .unwrap_or(path_bytes.len());
         let file_path = String::from_utf8_lossy(&path_bytes[..null_pos]).into_owned();
 
-        Ok(ProjectOpenPacket { session_id, db_size, file_path })
+        Ok(ProjectOpenPacket {
+            session_id,
+            db_size,
+            file_path,
+        })
     }
 
     /// Encode into bytes (for testing / server-side simulation).
