@@ -1,6 +1,6 @@
 use bytes::{Buf, BufMut, BytesMut};
 use crate::error::{FairlightError, Result};
-use super::constants::{MAGIC, MIXER_ENTRY_SIZE};
+use super::constants::{MAGIC_BYTES, MIXER_ENTRY_SIZE};
 use super::header::{CommandType, PacketHeader};
 
 /// Object type in a MixerEntry
@@ -182,7 +182,7 @@ impl MixerControlPacket {
     pub fn encode(&self) -> BytesMut {
         let size = self.encoded_size();
         let mut buf = BytesMut::with_capacity(size);
-        buf.put_slice(&MAGIC.to_le_bytes());
+        buf.put_slice(&MAGIC_BYTES);
         buf.put_u16_le(size as u16);
         buf.put_u8(CommandType::MixerControl as u8);
         buf.put_u8(0x00);

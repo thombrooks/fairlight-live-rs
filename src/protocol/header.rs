@@ -1,5 +1,5 @@
 use crate::error::{FairlightError, Result};
-use super::constants::MAGIC;
+use super::constants::{MAGIC, MAGIC_BYTES};
 
 /// Command type byte (offset 0x06 in packet header)
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -50,7 +50,7 @@ impl PacketHeader {
     pub fn decode(buf: &[u8]) -> Result<Self> {
         assert!(buf.len() >= 8, "buf must be at least 8 bytes");
 
-        let magic = u32::from_le_bytes(buf[0..4].try_into().unwrap());
+        let magic = u32::from_be_bytes(buf[0..4].try_into().unwrap());
         if magic != MAGIC {
             return Err(FairlightError::InvalidMagic(magic));
         }
@@ -65,7 +65,7 @@ impl PacketHeader {
     /// Encode header into an 8-byte array.
     pub fn encode(&self) -> [u8; 8] {
         let mut out = [0u8; 8];
-        out[0..4].copy_from_slice(&MAGIC.to_le_bytes());
+        out[0..4].copy_from_slice(&MAGIC_BYTES);
         out[4..6].copy_from_slice(&self.length.to_le_bytes());
         out[6] = self.command as u8;
         out[7] = self.seq_flags;

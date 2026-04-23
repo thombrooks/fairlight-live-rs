@@ -1,6 +1,6 @@
 use bytes::{Buf, BufMut, BytesMut};
 use crate::error::{FairlightError, Result};
-use super::constants::{ACK_PACKET_SIZE, MAGIC};
+use super::constants::{ACK_PACKET_SIZE, MAGIC_BYTES};
 use super::header::{CommandType, PacketHeader};
 
 /// ACK / Response packet (20 bytes fixed).
@@ -44,7 +44,7 @@ impl AckPacket {
     /// Encode into a BytesMut buffer.
     pub fn encode(&self) -> BytesMut {
         let mut buf = BytesMut::with_capacity(ACK_PACKET_SIZE);
-        buf.put_slice(&MAGIC.to_le_bytes());
+        buf.put_slice(&MAGIC_BYTES);
         buf.put_u16_le(ACK_PACKET_SIZE as u16);
         buf.put_u8(CommandType::Ack as u8);
         buf.put_u8(self.seq_flags);

@@ -1,6 +1,6 @@
 use bytes::{Buf, BufMut, BytesMut};
 use crate::error::{FairlightError, Result};
-use super::constants::{MAGIC, PROJECT_OPEN_PACKET_SIZE};
+use super::constants::{MAGIC_BYTES, PROJECT_OPEN_PACKET_SIZE};
 use super::header::PacketHeader;
 
 /// PROJECT_OPEN packet (~532 bytes).
@@ -51,7 +51,7 @@ impl ProjectOpenPacket {
     /// Encode into bytes (for testing / server-side simulation).
     pub fn encode(&self) -> BytesMut {
         let mut buf = BytesMut::with_capacity(PROJECT_OPEN_PACKET_SIZE);
-        buf.put_slice(&MAGIC.to_le_bytes());
+        buf.put_slice(&MAGIC_BYTES);
         buf.put_u16_le(PROJECT_OPEN_PACKET_SIZE as u16);
         buf.put_u8(0x05); // ProjectOpen
         buf.put_u8(0x00);

@@ -1,5 +1,13 @@
-/// Packet boundary magic number (little-endian in wire: 55 66 77 88)
+/// Packet boundary magic number as seen on the wire: 55 66 77 88
+///
+/// The four bytes appear in this exact order regardless of host endianness.
+/// Use `MAGIC_BYTES` for direct byte operations; `MAGIC` is provided for
+/// human-readable comparisons only (interpreted as big-endian / network byte
+/// order so the value matches the visual wire representation).
 pub const MAGIC: u32 = 0x55667788;
+
+/// The four magic bytes as they appear on the wire (55 66 77 88).
+pub const MAGIC_BYTES: [u8; 4] = MAGIC.to_be_bytes();
 
 /// Default TCP port used by Fairlight Live
 pub const DEFAULT_PORT: u16 = 23461;

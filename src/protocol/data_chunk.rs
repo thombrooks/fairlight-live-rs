@@ -1,6 +1,6 @@
 use bytes::{Buf, BufMut, BytesMut};
 use crate::error::{FairlightError, Result};
-use super::constants::{CHUNK_PACKET_SIZE, CHUNK_PAYLOAD_SIZE, MAGIC};
+use super::constants::{CHUNK_PACKET_SIZE, CHUNK_PAYLOAD_SIZE, MAGIC_BYTES};
 use super::header::PacketHeader;
 
 /// DATA_CHUNK packet (16,016 bytes fixed).
@@ -59,7 +59,7 @@ impl DataChunkPacket {
     pub fn encode(&self) -> BytesMut {
         let total = CHUNK_PACKET_SIZE;
         let mut buf = BytesMut::with_capacity(total);
-        buf.put_slice(&MAGIC.to_le_bytes());
+        buf.put_slice(&MAGIC_BYTES);
         buf.put_u16_le(total as u16);
         buf.put_u8(0x07); // DataChunk
         buf.put_u8(self.seq);

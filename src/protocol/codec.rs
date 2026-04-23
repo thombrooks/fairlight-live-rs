@@ -2,14 +2,12 @@ use bytes::{Buf, BytesMut};
 use tokio_util::codec::{Decoder, Encoder};
 
 use crate::error::{FairlightError, Result};
-use super::constants::MAGIC;
+use super::constants::MAGIC_BYTES;
 use super::packet::Packet;
-
-const MAGIC_BYTES: [u8; 4] = MAGIC.to_le_bytes();
 
 /// Tokio codec for framing Fairlight Live packets.
 ///
-/// Each packet starts with `55 66 77 88` (MAGIC, LE) followed by a 2-byte
+/// Each packet starts with the 4-byte magic `55 66 77 88` followed by a 2-byte
 /// little-endian total length field.  The decoder buffers incoming bytes,
 /// searches for the magic, reads the length, and yields complete frames.
 pub struct FairlightCodec;
