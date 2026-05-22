@@ -13,6 +13,12 @@ pub enum ObjectType {
     InputStripEx = 0x0005,
     /// Output bus
     OutputBus = 0x0007,
+    /// Recorder transport / VTR controls
+    RecorderTransport = 0x0009,
+    /// Live meter telemetry
+    MeterTelemetry = 0x000B,
+    /// Control room / monitor output
+    MonitorOutput = 0x0015,
     /// Unknown / raw value
     Unknown(u16),
 }
@@ -23,6 +29,9 @@ impl From<u16> for ObjectType {
             0x0000 => ObjectType::InputStrip,
             0x0005 => ObjectType::InputStripEx,
             0x0007 => ObjectType::OutputBus,
+            0x0009 => ObjectType::RecorderTransport,
+            0x000B => ObjectType::MeterTelemetry,
+            0x0015 => ObjectType::MonitorOutput,
             other => ObjectType::Unknown(other),
         }
     }
@@ -31,6 +40,9 @@ impl From<u16> for ObjectType {
 impl From<ObjectType> for u16 {
     fn from(t: ObjectType) -> Self {
         match t {
+            ObjectType::RecorderTransport => 0x0009,
+            ObjectType::MeterTelemetry => 0x000B,
+            ObjectType::MonitorOutput => 0x0015,
             ObjectType::InputStrip => 0x0000,
             ObjectType::InputStripEx => 0x0005,
             ObjectType::OutputBus => 0x0007,
@@ -42,10 +54,15 @@ impl From<ObjectType> for u16 {
 /// Known parameter IDs used in mixer control entries
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ParameterId {
-    /// Fader level: -1000 (−∞ dB) to 0 (0 dB) to +1000 (max)
+    /// Fader level: -1000 (−∞ dB / muted) to 0 (0 dB / unity) to +100 (observed max: +10 dB)
+    /// Values appear to be in tenths of dB. Higher values may exist but have not been observed.
     FaderLevel,
     /// Mute: 0 = OFF, 1 = ON
     Mute,
+    /// Pan: -1000 (left) to 0 (center) to +1000 (right)
+    Pan,
+    /// Pan enable: 0 = OFF, 1 = ON
+    PanEnable,
     /// Bus fader level
     BusFader,
     /// Bus gain
@@ -54,8 +71,14 @@ pub enum ParameterId {
     StripEnable,
     /// Bus parameter (purpose TBD)
     BusParam,
-    /// Timecode / sync
-    Timecode,
+    /// Source assignment: token with shape 0x0784TT0f (TT = source index)
+    SourceAssignment,
+    /// Record arm: 0 = OFF, 1 = ON (isolated WAV file recording)
+    RecordArm,
+    /// PLR/REC mode: 0 = PLR, 1 = REC
+    PlrRecMode,
+    /// Solo: 0 = OFF, 1 = ON
+    Solo,
     /// Raw / unknown parameter
     Raw(u32),
 }
@@ -65,11 +88,16 @@ impl From<u32> for ParameterId {
         match v {
             0x00000001 => ParameterId::FaderLevel,
             0x00000002 => ParameterId::Mute,
+            0x00000004 => ParameterId::Pan,
+            0x0000000D => ParameterId::PanEnable,
             0x00020005 => ParameterId::BusFader,
             0x0000050D => ParameterId::BusGain,
             0x0000001D => ParameterId::StripEnable,
             0x000004B5 => ParameterId::BusParam,
-            0x00000018 => ParameterId::Timecode,
+            0x00000018 => ParameterId::SourceAssignment,
+            0x00000208 => ParameterId::RecordArm,
+            0x00000243 => ParameterId::PlrRecMode,
+            0x00000533 => ParameterId::Solo,
             other => ParameterId::Raw(other),
         }
     }
@@ -80,11 +108,16 @@ impl From<ParameterId> for u32 {
         match p {
             ParameterId::FaderLevel => 0x00000001,
             ParameterId::Mute => 0x00000002,
+            ParameterId::Pan => 0x00000004,
+            ParameterId::PanEnable => 0x0000000D,
             ParameterId::BusFader => 0x00020005,
             ParameterId::BusGain => 0x0000050D,
             ParameterId::StripEnable => 0x0000001D,
             ParameterId::BusParam => 0x000004B5,
-            ParameterId::Timecode => 0x00000018,
+            ParameterId::SourceAssignment => 0x00000018,
+            ParameterId::RecordArm => 0x00000208,
+            ParameterId::PlrRecMode => 0x00000243,
+            ParameterId::Solo => 0x00000533,
             ParameterId::Raw(v) => v,
         }
     }
