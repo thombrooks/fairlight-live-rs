@@ -1,4 +1,5 @@
 use super::ack::AckPacket;
+use super::auth::AuthChallengePacket;
 use super::data_chunk::DataChunkPacket;
 use super::header::CommandType;
 use super::mixer::MixerControlPacket;
@@ -11,6 +12,7 @@ pub enum Packet {
     Ack(AckPacket),
     MixerControl(MixerControlPacket),
     ProjectOpen(ProjectOpenPacket),
+    AuthChallenge(AuthChallengePacket),
     DataChunk(DataChunkPacket),
     Unknown { command: u8, data: Vec<u8> },
 }
@@ -35,6 +37,9 @@ impl Packet {
             }
             Ok(CommandType::ProjectOpen) => {
                 Ok(Packet::ProjectOpen(ProjectOpenPacket::decode(buf)?))
+            }
+            Ok(CommandType::AuthChallenge) => {
+                Ok(Packet::AuthChallenge(AuthChallengePacket::decode(buf)?))
             }
             Ok(CommandType::DataChunk) => Ok(Packet::DataChunk(DataChunkPacket::decode(buf)?)),
             Err(_) => Ok(Packet::Unknown {

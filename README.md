@@ -21,6 +21,7 @@ Reverse-engineered TCP protocol client for Fairlight Live (port 23461).
 | `0x01`  | ACK           | Bidirectional   | Acknowledgement / state notification              |
 | `0x02`  | MIXER_CONTROL | Client → Server | Mute, fader, and other parameter changes          |
 | `0x05`  | PROJECT_OPEN  | Server → Client | Project file path + database total size           |
+| `0x06`  | AUTH_CHALLENGE| Bidirectional   | Fairlight Live beta challenge/response handshake  |
 | `0x07`  | DATA_CHUNK    | Server → Client | SQLite database chunked transfer (16,000 B/chunk) |
 
 

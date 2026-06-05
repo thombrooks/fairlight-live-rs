@@ -8,6 +8,7 @@ pub enum CommandType {
     Ack = 0x01,
     MixerControl = 0x02,
     ProjectOpen = 0x05,
+    AuthChallenge = 0x06,
     DataChunk = 0x07,
 }
 
@@ -19,6 +20,7 @@ impl TryFrom<u8> for CommandType {
             0x01 => Ok(CommandType::Ack),
             0x02 => Ok(CommandType::MixerControl),
             0x05 => Ok(CommandType::ProjectOpen),
+            0x06 => Ok(CommandType::AuthChallenge),
             0x07 => Ok(CommandType::DataChunk),
             other => Err(FairlightError::InvalidCommand(other)),
         }

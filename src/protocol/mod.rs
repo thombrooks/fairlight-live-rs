@@ -1,4 +1,5 @@
 pub mod ack;
+pub mod auth;
 pub mod codec;
 pub mod constants;
 pub mod data_chunk;
@@ -8,6 +9,7 @@ pub mod packet;
 pub mod project_open;
 
 pub use ack::AckPacket;
+pub use auth::AuthChallengePacket;
 pub use codec::FairlightCodec;
 pub use constants::DEFAULT_PORT;
 pub use data_chunk::DataChunkPacket;

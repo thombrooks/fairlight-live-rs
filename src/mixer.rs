@@ -62,7 +62,10 @@ impl MixerState {
                     _ => {}
                 }
             }
-            ObjectType::Unknown(_) => {}
+            ObjectType::RecorderTransport
+            | ObjectType::MeterTelemetry
+            | ObjectType::MonitorOutput
+            | ObjectType::Unknown(_) => {}
         }
     }
 

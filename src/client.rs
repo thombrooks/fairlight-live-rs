@@ -10,6 +10,7 @@ use crate::error::{FairlightError, Result};
 use crate::mixer::MixerState;
 use crate::protocol::{
     ack::AckPacket,
+    auth::AuthChallengePacket,
     codec::FairlightCodec,
     mixer::{MixerControlPacket, MixerEntry, ObjectType, ParameterId},
     packet::Packet,
@@ -174,6 +175,13 @@ impl FairlightClient {
         self.send_raw(ack.encode()).await
     }
 
+    /// Answer a Fairlight Live beta auth challenge.
+    pub async fn send_auth_response(&mut self, challenge: &AuthChallengePacket) -> Result<()> {
+        let response = challenge.response_for()?;
+        debug!("sending Fairlight Live auth response");
+        self.send_raw(response.encode()).await
+    }
+
     /// Send a `MixerControlPacket`.
     pub async fn send_mixer_control(&mut self, pkt: MixerControlPacket) -> Result<()> {
         debug!(entries = pkt.entries.len(), "sending MIXER_CONTROL");
@@ -285,6 +293,10 @@ impl FairlightClient {
         loop {
             match self.recv_packet().await? {
                 Packet::ProjectOpen(p) => return Ok(p),
+                Packet::AuthChallenge(challenge) => {
+                    debug!("received Fairlight Live auth challenge");
+                    self.send_auth_response(&challenge).await?;
+                }
                 other => {
                     warn!(
                         ?other,
