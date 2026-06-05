@@ -3,6 +3,9 @@ use super::header::{CommandType, PacketHeader};
 use crate::error::{FairlightError, Result};
 use bytes::{Buf, BufMut, BytesMut};
 
+const SOURCE_ASSIGNMENT_BASE: u32 = 0x0784_000F;
+const SOURCE_ASSIGNMENT_TOKEN_SHIFT_BITS: u32 = 8;
+
 /// Object type in a MixerEntry
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u16)]
@@ -140,6 +143,108 @@ pub struct MixerEntry {
     pub value: i32,
 }
 
+/// Decoded Fairlight `SourceAssignment` token.
+///
+/// ATEM Switcher I/O currently reports input assignments as values with the
+/// observed shape `0x0784TT0f`, where `TT` is a source/patch-point token. Beta 4
+/// added clustered patch points, so callers should preserve the raw value even
+/// when `known_name` is `None`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SourceAssignment {
+    pub raw: u32,
+    pub token: u32,
+    pub known_name: Option<&'static str>,
+}
+
+impl SourceAssignment {
+    pub fn decode(raw: i32) -> Option<Self> {
+        let raw = u32::try_from(raw).ok()?;
+        if raw < SOURCE_ASSIGNMENT_BASE {
+            return None;
+        }
+        let token = (raw - SOURCE_ASSIGNMENT_BASE) >> SOURCE_ASSIGNMENT_TOKEN_SHIFT_BITS;
+        if SOURCE_ASSIGNMENT_BASE + (token << SOURCE_ASSIGNMENT_TOKEN_SHIFT_BITS) != raw {
+            return None;
+        }
+        Some(Self {
+            raw,
+            token,
+            known_name: source_assignment_name(raw),
+        })
+    }
+}
+
+/// Known ATEM Mini Extreme ISO G2 source-assignment labels.
+///
+/// This is intentionally a model-specific lookup. Unknown values should still
+/// be retained as raw source-assignment tokens because newer Fairlight Live
+/// betas can expose additional cluster patch points.
+pub fn source_assignment_name(raw: u32) -> Option<&'static str> {
+    match raw {
+        0x0784_300F => Some("Input 1 : L"),
+        0x0784_310F => Some("Input 1 : R"),
+        0x0784_320F => Some("Input 2 : L"),
+        0x0784_330F => Some("Input 2 : R"),
+        0x0784_140F => Some("Input 3 : L"),
+        0x0784_150F => Some("Input 3 : R"),
+        0x0784_280F => Some("Input 4 : L"),
+        0x0784_290F => Some("Input 4 : R"),
+        0x0784_360F => Some("Input 5 : L"),
+        0x0784_370F => Some("Input 5 : R"),
+        0x0784_3C0F => Some("Input 6 : L"),
+        0x0784_3D0F => Some("Input 6 : R"),
+        0x0784_160F => Some("Input 7 : L"),
+        0x0784_170F => Some("Input 7 : R"),
+        0x0784_0C0F => Some("Input 8 : L"),
+        0x0784_0D0F => Some("Input 8 : R"),
+        0x0784_2A0F => Some("MADI 1/2 : L"),
+        0x0784_2B0F => Some("MADI 1/2 : R"),
+        0x0784_220F => Some("MADI 3/4 : L"),
+        0x0784_230F => Some("MADI 3/4 : R"),
+        0x0784_0E0F => Some("MADI 5/6 : L"),
+        0x0784_0F0F => Some("MADI 5/6 : R"),
+        0x0784_0A0F => Some("MADI 7/8 : L"),
+        0x0784_0B0F => Some("MADI 7/8 : R"),
+        0x0784_340F => Some("MADI 9/10 : L"),
+        0x0784_350F => Some("MADI 9/10 : R"),
+        0x0784_200F => Some("MADI 11/12 : L"),
+        0x0784_210F => Some("MADI 11/12 : R"),
+        0x0784_2C0F => Some("MADI 13/14 : L"),
+        0x0784_2D0F => Some("MADI 13/14 : R"),
+        0x0784_1E0F => Some("MADI 15/16 : L"),
+        0x0784_1F0F => Some("MADI 15/16 : R"),
+        0x0784_3A0F => Some("MADI 17/18 : L"),
+        0x0784_3B0F => Some("MADI 17/18 : R"),
+        0x0784_2E0F => Some("MADI 19/20 : L"),
+        0x0784_2F0F => Some("MADI 19/20 : R"),
+        0x0784_100F => Some("MADI 21/22 : L"),
+        0x0784_110F => Some("MADI 21/22 : R"),
+        0x0784_260F => Some("MADI 23/24 : L"),
+        0x0784_270F => Some("MADI 23/24 : R"),
+        0x0784_1C0F => Some("MADI 25/26 : L"),
+        0x0784_1D0F => Some("MADI 25/26 : R"),
+        0x0784_180F => Some("MADI 27/28 : L"),
+        0x0784_190F => Some("MADI 27/28 : R"),
+        0x0784_240F => Some("MADI 29/30 : L"),
+        0x0784_250F => Some("MADI 29/30 : R"),
+        0x0784_380F => Some("MADI 31/32 : L"),
+        0x0784_390F => Some("MADI 31/32 : R"),
+        0x0784_120F => Some("Media Player 1 : L"),
+        0x0784_130F => Some("Media Player 1 : R"),
+        0x0784_1A0F => Some("Media Player 2 : L"),
+        0x0784_1B0F => Some("Media Player 2 : R"),
+        0x0784_080F => Some("Thunderbolt : L"),
+        0x0784_090F => Some("Thunderbolt : R"),
+        0x0784_000F => Some("XLR 1"),
+        0x0784_020F => Some("XLR 2"),
+        0x0784_040F => Some("Monitor : L"),
+        0x0784_050F => Some("Monitor : R"),
+        0x0784_060F => Some("Program : L"),
+        0x0784_070F => Some("Program : R"),
+        _ => None,
+    }
+}
+
 impl MixerEntry {
     pub fn decode(buf: &[u8]) -> Result<Self> {
         if buf.len() < MIXER_ENTRY_SIZE {
@@ -166,6 +271,13 @@ impl MixerEntry {
         buf.put_u16_le(self.index);
         buf.put_u32_le(u32::from(self.param_id));
         buf.put_i32_le(self.value);
+    }
+
+    pub fn source_assignment(&self) -> Option<SourceAssignment> {
+        if self.param_id != ParameterId::SourceAssignment {
+            return None;
+        }
+        SourceAssignment::decode(self.value)
     }
 }
 
@@ -231,5 +343,37 @@ impl MixerControlPacket {
             entry.encode_into(&mut buf);
         }
         buf
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn decodes_known_source_assignment_name() {
+        let entry = MixerEntry {
+            object_type: ObjectType::InputStrip,
+            index: 8,
+            param_id: ParameterId::SourceAssignment,
+            value: 0x0784_2A0F,
+        };
+
+        let assignment = entry.source_assignment().expect("source assignment");
+        assert_eq!(assignment.token, 0x2A);
+        assert_eq!(assignment.known_name, Some("MADI 1/2 : L"));
+    }
+
+    #[test]
+    fn preserves_unknown_shaped_source_assignment() {
+        let assignment = SourceAssignment::decode(0x0784_7E0F).expect("source assignment");
+
+        assert_eq!(assignment.token, 0x7E);
+        assert_eq!(assignment.known_name, None);
+    }
+
+    #[test]
+    fn rejects_non_source_assignment_shape() {
+        assert!(SourceAssignment::decode(0x0784_7E10).is_none());
     }
 }

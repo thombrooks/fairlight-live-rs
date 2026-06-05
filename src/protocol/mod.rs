@@ -14,6 +14,9 @@ pub use codec::FairlightCodec;
 pub use constants::DEFAULT_PORT;
 pub use data_chunk::DataChunkPacket;
 pub use header::{CommandType, PacketHeader};
-pub use mixer::{MixerControlPacket, MixerEntry, ObjectType, ParameterId};
+pub use mixer::{
+    source_assignment_name, MixerControlPacket, MixerEntry, ObjectType, ParameterId,
+    SourceAssignment,
+};
 pub use packet::Packet;
 pub use project_open::ProjectOpenPacket;
